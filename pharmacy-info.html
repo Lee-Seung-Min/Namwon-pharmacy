@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1, user-scalable=no" />
+        <link rel="shortcut icon" href="favicon.ico" />
+        <title>남원시 약국 관리 시스템 - 약국 정보 관리</title>
+
+        <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            window.FontAwesomeConfig = { autoReplaceSvg: "nest" };
+        </script>
+        <script src="tailwind-config.js"></script>
+        <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        ></script>
+
+        <!-- Fonts -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css"
+        />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+        <style>
+            * {
+                font-family: "Pretendard", "Inter", sans-serif;
+            }
+
+            ::-webkit-scrollbar {
+                display: none;
+            }
+
+            html,
+            body {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+        </style>
+
+        <style>
+            .submenu {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease-in-out;
+            }
+
+            .submenu.active {
+                max-height: 500px;
+            }
+
+            .arrow {
+                transition: transform 0.3s ease-in-out;
+            }
+
+            .arrow.rotated {
+                transform: rotate(90deg);
+            }
+        </style>
+    </head>
+
+    <body class="h-full bg-brand.gray100 text-brand.gray900">
+        <div id="main">
+            <!-- Header -->
+            <header id="header" class="border-b border-brand.gray300 bg-white/95 backdrop-blur">
+                <div class="px-6">
+                    <div class="flex justify-between items-center h-16 max-w-[1400px] mx-auto">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-mortar-pestle text-2xl text-brand-primary"></i>
+                            <h1 class="text-xl font-bold cursor-pointer" onclick="location.href='main.html'">
+                                남원시 약국 관리 시스템
+                            </h1>
+                            <span
+                                class="px-2 py-1 bg-brand-accent100 text-brand-accent600 text-base font-semibold rounded-xl2"
+                                >약사</span
+                            >
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <img
+                                    src="https://api.dicebear.com/7.x/notionists/svg?scale=200&seed=789"
+                                    alt="Profile"
+                                    class="w-9 h-9 rounded-full ring-2 ring-white shadow-soft"
+                                />
+                                <span class="text-base">김약사</span>
+                            </div>
+                            <i class="fa-solid fa-bell text-brand.gray700 cursor-pointer"></i>
+                            <i
+                                class="fa-solid fa-right-from-bracket text-brand.gray700 cursor-pointer"
+                                onclick="location.href='login.html'"
+                            ></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex max-w-[1400px] mx-auto">
+                <!-- Sidebar -->
+                <aside id="sidebar" class="w-64 bg-white border-r border-brand.gray300 h-[calc(100vh-64px)]">
+                    <nav class="p-4 space-y-4">
+                        <div class="mb-6">
+                            <div class="px-3 py-2 text-xs text-brand.gray600 uppercase tracking-wider">조제 관리</div>
+
+                            <!-- 조제 현황 -->
+                            <div class="menu-item">
+                                <span
+                                    onclick="location.href='main.html'"
+                                    class="group font-semibold w-full flex items-center md:px-4 px-0 py-3 rounded-xl2 text-brand.gray900 hover:bg-brand.gray100 cursor-pointer"
+                                >
+                                    <div class="flex items-center space-x-3">
+                                        <i class="fa-solid fa-pills"></i>
+                                        <span>조제 현황</span>
+                                    </div>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="px-3 py-2 text-xs text-brand.gray600 uppercase tracking-wider">
+                                약국 정보 설정
+                            </div>
+                            <span
+                                onclick="location.href='pharmacy-info.html'"
+                                class="group font-semibold w-full flex items-center md:px-4 px-0 py-3 rounded-xl2 bg-brand-primary text-white shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 cursor-pointer"
+                            >
+                                <div class="flex items-center space-x-3">
+                                    <i class="fa-solid fa-store"></i>
+                                    <span>약국 정보 관리</span>
+                                </div>
+                            </span>
+                        </div>
+                    </nav>
+                </aside>
+
+                <main id="main-content" class="flex-1 p-6">
+                    <!-- 약국 정보 관리 (NP-D-1100) -->
+                    <section id="pharmacy-info-section" class="mb-8">
+                        <h2 class="text-2xl font-bold text-brand.gray900 mb-6">약국 정보 관리</h2>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <!-- 기본 정보 -->
+                            <div class="bg-white rounded-xl2 border border-brand.gray300 shadow-soft p-6">
+                                <h3 class="text-lg font-bold text-brand.gray900 mb-4 flex items-center">
+                                    <i class="fa-solid fa-store mr-2 text-brand-primary"></i>
+                                    기본 정보
+                                </h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2">약국명</label>
+                                        <input
+                                            type="text"
+                                            value="남원시 중앙약국"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >사업자등록번호</label
+                                        >
+                                        <input
+                                            type="text"
+                                            value="123-45-67890"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >개설등록번호</label
+                                        >
+                                        <input
+                                            type="text"
+                                            value="NAM-2024-001"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >대표 약사</label
+                                        >
+                                        <input
+                                            type="text"
+                                            value="김약사"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 연락처 정보 -->
+                            <div class="bg-white rounded-xl2 border border-brand.gray300 shadow-soft p-6">
+                                <h3 class="text-lg font-bold text-brand.gray900 mb-4 flex items-center">
+                                    <i class="fa-solid fa-phone mr-2 text-brand-primary"></i>
+                                    연락처 정보
+                                </h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >전화번호</label
+                                        >
+                                        <input
+                                            type="tel"
+                                            value="063-123-4567"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >팩스번호</label
+                                        >
+                                        <input
+                                            type="tel"
+                                            value="063-123-4568"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2">이메일</label>
+                                        <input
+                                            type="email"
+                                            value="namwon.pharmacy@email.com"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >홈페이지</label
+                                        >
+                                        <input
+                                            type="url"
+                                            value="www.namwon-pharmacy.com"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 주소 정보 -->
+                            <div class="bg-white rounded-xl2 border border-brand.gray300 shadow-soft p-6">
+                                <h3 class="text-lg font-bold text-brand.gray900 mb-4 flex items-center">
+                                    <i class="fa-solid fa-map-marker-alt mr-2 text-brand-primary"></i>
+                                    주소 정보
+                                </h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >우편번호</label
+                                        >
+                                        <div class="flex space-x-2">
+                                            <input
+                                                type="text"
+                                                value="55750"
+                                                class="flex-1 px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                            />
+                                            <button
+                                                class="px-4 py-2 bg-brand.gray200 text-brand.gray700 rounded-xl2 hover:bg-brand.gray300"
+                                            >
+                                                우편번호 찾기
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >기본주소</label
+                                        >
+                                        <input
+                                            type="text"
+                                            value="전라북도 남원시 중앙로 123"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >상세주소</label
+                                        >
+                                        <input
+                                            type="text"
+                                            value="1층 101호"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 운영 정보 -->
+                            <div class="bg-white rounded-xl2 border border-brand.gray300 shadow-soft p-6">
+                                <h3 class="text-lg font-bold text-brand.gray900 mb-4 flex items-center">
+                                    <i class="fa-solid fa-clock mr-2 text-brand-primary"></i>
+                                    운영 정보
+                                </h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >운영 요일</label
+                                        >
+                                        <div id="operating-days" class="flex flex-wrap gap-2">
+                                            <button
+                                                type="button"
+                                                class="day-btn px-3 py-1.5 text-sm rounded-xl2 border font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                                                data-day="mon"
+                                                aria-pressed="false"
+                                            >
+                                                월
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="day-btn px-3 py-1.5 text-sm rounded-xl2 border font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                                                data-day="tue"
+                                                aria-pressed="false"
+                                            >
+                                                화
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="day-btn px-3 py-1.5 text-sm rounded-xl2 border font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                                                data-day="wed"
+                                                aria-pressed="false"
+                                            >
+                                                수
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="day-btn px-3 py-1.5 text-sm rounded-xl2 border font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                                                data-day="thu"
+                                                aria-pressed="false"
+                                            >
+                                                목
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="day-btn px-3 py-1.5 text-sm rounded-xl2 border font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                                                data-day="fri"
+                                                aria-pressed="false"
+                                            >
+                                                금
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="day-btn px-3 py-1.5 text-sm rounded-xl2 border font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                                                data-day="sat"
+                                                aria-pressed="false"
+                                            >
+                                                토
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="day-btn px-3 py-1.5 text-sm rounded-xl2 border font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                                                data-day="sun"
+                                                aria-pressed="false"
+                                            >
+                                                일
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >운영시간</label
+                                        >
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <input
+                                                type="time"
+                                                value="09:00"
+                                                class="px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                            />
+                                            <input
+                                                type="time"
+                                                value="18:00"
+                                                class="px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >점심시간</label
+                                        >
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <input
+                                                type="time"
+                                                value="12:00"
+                                                class="px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                            />
+                                            <input
+                                                type="time"
+                                                value="13:00"
+                                                class="px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-brand.gray700 mb-2"
+                                            >비상연락처</label
+                                        >
+                                        <input
+                                            type="tel"
+                                            value="010-1234-5678"
+                                            class="w-full px-3 py-2 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 저장 버튼 -->
+                        <div class="flex justify-end mt-8 space-x-4">
+                            <button
+                                class="px-6 py-3 border border-brand.gray300 text-brand.gray700 rounded-xl2 hover:bg-brand.gray100 font-medium"
+                            >
+                                취소
+                            </button>
+                            <button
+                                onclick="savePharmacyInfo()"
+                                class="px-6 py-3 bg-brand-primary text-white rounded-xl2 hover:bg-brand-primary600 shadow-soft font-medium"
+                            >
+                                <i class="fa-solid fa-save mr-2"></i>
+                                저장
+                            </button>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </div>
+
+        <script>
+            function toggleSubmenu(submenuId) {
+                const submenu = document.getElementById(submenuId + "-submenu");
+                const arrow = document.getElementById(submenuId + "-arrow");
+
+                const isActive = submenu.classList.contains("active");
+
+                const allSubmenus = document.querySelectorAll(".submenu");
+                const allArrows = document.querySelectorAll(".arrow");
+
+                allSubmenus.forEach((menu) => menu.classList.remove("active"));
+                allArrows.forEach((arr) => arr.classList.remove("rotated"));
+
+                if (!isActive) {
+                    submenu.classList.add("active");
+                    arrow.classList.add("rotated");
+                }
+            }
+
+            // 운영 요일 토글 버튼 상태 관리
+            function setDayButtonState(btn, selected) {
+                btn.setAttribute("aria-pressed", String(selected));
+                // 선택 상태
+                btn.classList.toggle("bg-brand-primary", selected);
+                btn.classList.toggle("text-white", selected);
+                btn.classList.toggle("border-brand-primary", selected);
+                btn.classList.toggle("hover:bg-brand-primary600", selected);
+                // 비선택 상태
+                btn.classList.toggle("bg-white", !selected);
+                btn.classList.toggle("text-brand.gray700", !selected);
+                btn.classList.toggle("border-brand.gray300", !selected);
+                btn.classList.toggle("hover:bg-brand.gray100", !selected);
+            }
+
+            function initOperatingDays() {
+                const defaultSelected = ["mon", "tue", "wed", "thu", "fri"]; // 기본: 평일 선택
+                document.querySelectorAll(".day-btn").forEach((btn) => {
+                    const isDefault = defaultSelected.includes(btn.dataset.day);
+                    setDayButtonState(btn, isDefault);
+                    btn.addEventListener("click", () => {
+                        const next = btn.getAttribute("aria-pressed") !== "true";
+                        setDayButtonState(btn, next);
+                    });
+                });
+            }
+
+            // 약국 정보 저장
+            function savePharmacyInfo() {
+                if (confirm("약국 정보를 저장하시겠습니까?")) {
+                    // 선택된 운영 요일 수집 (옵션)
+                    const selectedDays = Array.from(document.querySelectorAll('.day-btn[aria-pressed="true"]')).map(
+                        (b) => b.dataset.day
+                    );
+                    console.log("선택된 운영 요일:", selectedDays);
+                    alert("약국 정보가 성공적으로 저장되었습니다.");
+                    // 실제 구현 시 서버에 데이터 저장
+                }
+            }
+
+            // 페이지 로드 시 조제 현황 메뉴 활성화
+            document.addEventListener("DOMContentLoaded", function () {
+                // 약국 정보 관리 페이지이므로 메뉴는 활성화하지 않음
+                initOperatingDays();
+            });
+        </script>
+    </body>
+</html>

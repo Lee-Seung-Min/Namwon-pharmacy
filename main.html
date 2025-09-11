@@ -1,326 +1,941 @@
 <!DOCTYPE html>
-<html class="">
+<html lang="ko">
     <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1, user-scalable=no" />
+        <link rel="shortcut icon" href="favicon.ico" />
+        <title>남원시 약국 관리 시스템</title>
+
         <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
         <script src="https://cdn.tailwindcss.com"></script>
         <script>
-            window.FontAwesomeConfig = {
-                autoReplaceSvg: "nest",
-            };
+            window.FontAwesomeConfig = { autoReplaceSvg: "nest" };
         </script>
+        <script src="tailwind-config.js"></script>
         <script
             src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
             crossorigin="anonymous"
             referrerpolicy="no-referrer"
         ></script>
 
+        <!-- Fonts -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css"
+        />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
         <style>
             * {
-                font-family: "Inter", sans-serif;
+                font-family: "Pretendard", "Inter", sans-serif;
             }
 
             ::-webkit-scrollbar {
                 display: none;
             }
-        </style>
 
-        <!-- 기존 스타일 시트는 그대로 유지 -->
-        <style>
-            .highlighted-section {
-                outline: 2px solid #3f20fb;
-                background-color: rgba(63, 32, 251, 0.1);
-            }
-
-            .edit-button {
-                position: absolute;
-                z-index: 1000;
-            }
-
-            .cursor-pointer {
-                cursor: pointer;
-            }
-            .submenu {
-                max-height: 0;
-                overflow: hidden;
-                transition: max-height 0.3s ease-in-out;
-            }
-
-            .submenu.active {
-                max-height: 500px;
-            }
-
-            .arrow {
-                transition: transform 0.3s ease-in-out;
-            }
-
-            .arrow.rotated {
-                transform: rotate(90deg);
+            html,
+            body {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
             }
         </style>
-
-        <!-- 기존 색상 테마 스타일 시트는 그대로 유지 -->
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-        <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&amp;display=swap"
-        />
     </head>
 
-    <body class="h-full text-base-content">
-        <header id="header" class="h-fullbg-white border-b border-neutral-200 px-6 py-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-4">
-                    <i class="fa-solid fa-mortar-pestle text-2xl text-neutral-700"></i>
-                    <h1 class="text-xl text-neutral-900">약국 관리 시스템</h1>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <div class="flex items-center space-x-2">
-                        <img
-                            src="https://api.dicebear.com/7.x/notionists/svg?scale=200&amp;seed=789"
-                            alt="User Avatar"
-                            class="w-8 h-8 rounded-full"
-                        />
-                        <span class="text-sm text-neutral-700">김약사</span>
-                    </div>
-                    <button class="px-3 py-1 text-sm text-neutral-600 hover:text-neutral-900">
-                        <i class="fa-solid fa-sign-out-alt"></i>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <main id="main-content" class="h-full flex">
-            <!-- 사이드바 -->
-            <aside id="sidebar" class="w-64 bg-neutral-50 border-r border-neutral-200 p-6">
-                <nav class="space-y-2">
-                    <!-- 조제 현황 -->
-                    <div class="menu-item">
-                        <span
-                            onclick="toggleSubmenu('prescription-status')"
-                            class="flex items-center justify-between px-3 py-2 bg-neutral-900 text-white rounded-md cursor-pointer"
-                        >
-                            <div class="flex items-center space-x-3">
-                                <i class="fa-solid fa-pills"></i>
-                                <span>조제 현황</span>
-                            </div>
-                            <i class="fa-solid fa-chevron-right arrow text-sm" id="prescription-status-arrow"></i>
-                        </span>
-                        <div id="prescription-status-submenu" class="submenu ml-6 mt-1 space-y-1">
-                            <a
-                                onclick="location.href='main.html'"
-                                class="flex items-center space-x-3 px-3 py-2 text-neutral-600 hover:bg-neutral-100 rounded-md text-sm cursor-pointer"
+    <body class="h-full bg-brand.gray100 text-brand.gray900">
+        <div id="main">
+            <!-- Header -->
+            <header id="header" class="border-b border-brand.gray300 bg-white/95 backdrop-blur">
+                <div class="px-6">
+                    <div class="flex justify-between items-center h-16 max-w-[1600px] mx-auto">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-mortar-pestle text-2xl text-brand-primary"></i>
+                            <h1 class="text-xl font-bold cursor-pointer">남원시 약국 관리 시스템</h1>
+                            <span
+                                class="px-2 py-1 bg-brand-accent100 text-brand-accent600 text-base font-semibold rounded-xl2"
+                                >약사</span
                             >
-                                <i class="fa-solid fa-chart-bar"></i>
-                                <span>통계</span>
-                            </a>
-                            <!-- <a
-                                class="flex items-center space-x-3 px-3 py-2 text-neutral-600 hover:bg-neutral-100 rounded-md text-sm cursor-pointer"
-                            >
-                                <i class="fa-solid fa-spinner"></i>
-                                <span>진행 중</span>
-                            </a>
-                            <a
-                                class="flex items-center space-x-3 px-3 py-2 text-neutral-600 hover:bg-neutral-100 rounded-md text-sm cursor-pointer"
-                            >
-                                <i class="fa-solid fa-check"></i>
-                                <span>완료</span>
-                            </a> -->
                         </div>
-                    </div>
-                    <!-- 조제 요청 -->
-                    <div class="menu-item">
-                        <span
-                            onclick="toggleSubmenu('prescription-request')"
-                            class="flex items-center justify-between px-3 py-2 text-neutral-700 hover:bg-neutral-200 rounded-md cursor-pointer"
-                        >
-                            <div class="flex items-center space-x-3">
-                                <i class="fa-solid fa-file-prescription"></i>
-                                <span>조제 요청</span>
-                            </div>
-                            <i class="fa-solid fa-chevron-right arrow text-sm" id="prescription-request-arrow"></i>
-                        </span>
-                        <div id="prescription-request-submenu" class="submenu ml-6 mt-1 space-y-1">
-                            <a
-                                onclick="location.href='prescription-history.html'"
-                                class="flex items-center space-x-3 px-3 py-2 text-neutral-600 hover:bg-neutral-100 rounded-md text-sm cursor-pointer"
-                            >
-                                <i class="fa-solid fa-clock-rotate-left"></i>
-                                <span>요청 현황</span>
-                            </a>
-                            <!-- <a
-                                onclick="location.href='prescription-request.html'"
-                                class="flex items-center space-x-3 px-3 py-2 text-neutral-600 hover:bg-neutral-100 rounded-md text-sm cursor-pointer"
-                            >
-                                <i class="fa-solid fa-list"></i>
-                                <span>신규 요청</span>
-                            </a> -->
-                        </div>
-                    </div>
-                </nav>
-            </aside>
-
-            <section id="prescription-section" class="flex-1 p-6">
-                <div class="mb-6">
-                    <h2 class="text-2xl text-neutral-900 mb-4">조제 현황</h2>
-
-                    <div class="flex items-center space-x-4 mb-6">
-                        <div class="flex-1">
-                            <div class="relative">
-                                <input
-                                    type="text"
-                                    placeholder="환자 이름 또는 처방전 번호 검색"
-                                    class="w-full px-4 py-2 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-neutral-500"
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <img
+                                    src="https://api.dicebear.com/7.x/notionists/svg?scale=200&seed=789"
+                                    alt="Profile"
+                                    class="w-9 h-9 rounded-full ring-2 ring-white shadow-soft"
                                 />
+                                <span class="text-base">김약사</span>
                             </div>
+                            <i class="fa-solid fa-bell text-brand.gray700 cursor-pointer"></i>
+                            <i
+                                class="fa-solid fa-right-from-bracket text-brand.gray700 cursor-pointer"
+                                onclick="location.href='login.html'"
+                            ></i>
                         </div>
-                        <button class="px-4 py-2 bg-neutral-900 text-white rounded-md hover:bg-neutral-800">
-                            <i class="fa-solid fa-search mr-2"></i>
-                            검색
-                        </button>
                     </div>
                 </div>
+            </header>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- 대기 중인 처방전 -->
-                    <div class="bg-white p-4 rounded-lg border border-neutral-200">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-lg font-medium">대기</span>
-                            <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-sm">3건</span>
+            <div class="flex max-w-[1600px] mx-auto">
+                <!-- Sidebar -->
+                <aside id="sidebar" class="w-64 bg-white border-r border-brand.gray300 h-[calc(100vh-64px)]">
+                    <nav class="p-4 space-y-4">
+                        <div class="mb-6">
+                            <div class="px-3 py-2 text-xs text-brand.gray600 uppercase tracking-wider">조제 관리</div>
+
+                            <!-- 조제 현황 - active 상태 -->
+                            <div class="menu-item">
+                                <span
+                                    class="group font-semibold w-full flex items-center md:px-4 px-0 py-3 rounded-xl2 bg-brand-primary text-white shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 cursor-pointer"
+                                >
+                                    <div class="flex items-center space-x-3">
+                                        <i class="fa-solid fa-pills"></i>
+                                        <span>조제 현황</span>
+                                    </div>
+                                </span>
+                            </div>
                         </div>
-                        <div class="space-y-3">
-                            <div class="p-3 bg-neutral-50 rounded border border-neutral-200">
-                                <div class="flex justify-between items-center">
-                                    <span class="font-medium">홍길동</span>
-                                    <span class="text-sm text-neutral-500">10:30</span>
+
+                        <div>
+                            <div class="px-3 py-2 text-xs text-brand.gray600 uppercase tracking-wider">
+                                약국 정보 설정
+                            </div>
+                            <span
+                                onclick="location.href='pharmacy-info.html'"
+                                class="group font-semibold w-full flex items-center md:px-4 px-0 py-3 rounded-xl2 text-brand.gray900 hover:bg-brand.gray100 cursor-pointer"
+                            >
+                                <div class="flex items-center space-x-3">
+                                    <i class="fa-solid fa-store"></i>
+                                    <span>약국 정보 관리</span>
                                 </div>
-                                <div class="text-sm text-neutral-600 mt-1">처방전 #12345</div>
-                            </div>
+                            </span>
                         </div>
-                    </div>
+                    </nav>
+                </aside>
 
-                    <!-- 조제 중 -->
-                    <div class="bg-white p-4 rounded-lg border border-neutral-200">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-lg font-medium">조제 중</span>
-                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">2건</span>
-                        </div>
-                        <div class="space-y-3">
-                            <div class="p-3 bg-neutral-50 rounded border border-neutral-200">
-                                <div class="flex justify-between items-center">
-                                    <span class="font-medium">김영희</span>
-                                    <span class="text-sm text-neutral-500">10:15</span>
+                <main id="main-content" class="flex-1 p-6">
+                    <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+                        <!-- 메인 콘텐츠 영역 -->
+                        <div class="xl:col-span-4">
+                            <!-- 조제 상태별 조회 (NP-B-1100) -->
+                            <section id="prescription-status-section" class="mb-8">
+                                <div class="mb-6">
+                                    <h2 class="text-2xl font-bold text-brand.gray900 mb-4">조제 상태별 조회</h2>
                                 </div>
-                                <div class="text-sm text-neutral-600 mt-1">처방전 #12344</div>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- 완료 -->
-                    <div class="bg-white p-4 rounded-lg border border-neutral-200">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-lg font-medium">완료</span>
-                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">5건</span>
-                        </div>
-                        <div class="space-y-3">
-                            <div class="p-3 bg-neutral-50 rounded border border-neutral-200">
-                                <div class="flex justify-between items-center">
-                                    <span class="font-medium">이철수</span>
-                                    <span class="text-sm text-neutral-500">09:45</span>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                    <!-- 대기 중인 처방전 -->
+                                    <div class="bg-white p-6 rounded-xl2 border border-brand.gray300 shadow-soft">
+                                        <div class="flex items-center justify-between mb-4">
+                                            <span class="text-lg font-semibold text-brand.gray900">대기</span>
+                                            <span
+                                                id="waiting-count"
+                                                class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-xl2 text-sm font-medium"
+                                                >0건</span
+                                            >
+                                        </div>
+                                        <div class="space-y-3" id="waiting-list"></div>
+                                    </div>
+
+                                    <!-- 조제 중 -->
+                                    <div class="bg-white p-6 rounded-xl2 border border-brand.gray300 shadow-soft">
+                                        <div class="flex items-center justify-between mb-4">
+                                            <span class="text-lg font-semibold text-brand.gray900">조제 중</span>
+                                            <span
+                                                id="in-progress-count"
+                                                class="bg-blue-100 text-blue-800 px-3 py-1 rounded-xl2 text-sm font-medium"
+                                                >0건</span
+                                            >
+                                        </div>
+                                        <div class="space-y-3" id="in-progress-list"></div>
+                                    </div>
+
+                                    <!-- 완료 -->
+                                    <div class="bg-white p-6 rounded-xl2 border border-brand.gray300 shadow-soft">
+                                        <div class="flex items-center justify-between mb-4">
+                                            <span class="text-lg font-semibold text-brand.gray900">완료</span>
+                                            <span
+                                                id="completed-count"
+                                                class="bg-green-100 text-green-800 px-3 py-1 rounded-xl2 text-sm font-medium"
+                                                >0건</span
+                                            >
+                                        </div>
+                                        <div class="space-y-3" id="completed-list"></div>
+                                    </div>
+
+                                    <!-- 수령완료 (건수만 표시) -->
+                                    <div class="bg-white p-6 rounded-xl2 border border-brand.gray300 shadow-soft">
+                                        <div class="flex items-center justify-between mb-4">
+                                            <span class="text-lg font-semibold text-brand.gray900">수령완료</span>
+                                            <span
+                                                id="received-count"
+                                                class="bg-purple-100 text-purple-800 px-3 py-1 rounded-xl2 text-sm font-medium"
+                                                >0건</span
+                                            >
+                                        </div>
+                                        <div class="space-y-3" id="received-list"></div>
+                                    </div>
                                 </div>
-                                <div class="text-sm text-neutral-600 mt-1">처방전 #12343</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+                            </section>
 
-            <aside id="stats-sidebar" class="w-80 bg-neutral-50 border-l border-neutral-200 p-6">
-                <h4 class="text-lg text-neutral-900 mb-3">오늘의 통계</h4>
-                <div class="space-y-2 text-sm">
-                    <div class="flex justify-between">
-                        <span class="text-neutral-600">전체 처방전</span>
-                        <span>10건</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-neutral-600">처리 완료</span>
-                        <span>5건</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-neutral-600">진행 중</span>
-                        <span>2건</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-neutral-600">대기 중</span>
-                        <span>3건</span>
-                    </div>
-                </div>
+                            <!-- 조제 내역 조회 -->
+                            <section id="prescription-history-section" class="mb-6">
+                                <div class="mb-6">
+                                    <h3 class="text-xl font-bold text-brand.gray900 mb-4">조제 내역 조회</h3>
 
-                <h3 class="text-lg mt-6 pt-6 border-t border-neutral-200 text-neutral-900 mb-4">최근 처리 완료</h3>
+                                    <!-- 검색 및 필터 영역 -->
+                                    <div class="flex items-center space-x-4 mb-6">
+                                        <div class="flex-1">
+                                            <input
+                                                type="text"
+                                                placeholder="환자명 또는 처방전 번호로 검색"
+                                                class="w-full px-4 py-3 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                            />
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <input
+                                                type="date"
+                                                class="px-4 py-3 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                            />
+                                            <span class="text-brand.gray600">~</span>
+                                            <input
+                                                type="date"
+                                                class="px-4 py-3 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
+                                            />
+                                            <button
+                                                class="px-6 py-3 bg-brand-primary text-white rounded-xl2 hover:bg-brand-primary600 shadow-soft"
+                                            >
+                                                <i class="fa-solid fa-search mr-2"></i>
+                                                검색
+                                            </button>
+                                        </div>
+                                    </div>
 
-                <div class="space-y-3">
-                    <div class="bg-white p-4 rounded-lg border border-neutral-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-neutral-900">이철수</span>
-                            <span class="text-sm text-neutral-500">09:45</span>
-                        </div>
-                        <div class="text-sm text-neutral-600">
-                            <div>처방전 #12343</div>
-                            <div>항생제 외 2건</div>
+                                    <!-- 조제 이력 테이블 -->
+                                    <div
+                                        class="bg-white rounded-xl2 border border-brand.gray300 shadow-soft overflow-hidden"
+                                    >
+                                        <table class="min-w-full">
+                                            <thead class="bg-brand.gray100">
+                                                <tr>
+                                                    <th
+                                                        class="px-6 py-3 text-left text-xs font-medium text-brand.gray700 uppercase tracking-wider"
+                                                    >
+                                                        접수시간
+                                                    </th>
+                                                    <th
+                                                        class="px-6 py-3 text-left text-xs font-medium text-brand.gray700 uppercase tracking-wider"
+                                                    >
+                                                        환자명
+                                                    </th>
+                                                    <th
+                                                        class="px-6 py-3 text-left text-xs font-medium text-brand.gray700 uppercase tracking-wider"
+                                                    >
+                                                        전화번호
+                                                    </th>
+                                                    <th
+                                                        class="px-6 py-3 text-left text-xs font-medium text-brand.gray700 uppercase tracking-wider"
+                                                    >
+                                                        조제 시작
+                                                    </th>
+                                                    <th
+                                                        class="px-6 py-3 text-left text-xs font-medium text-brand.gray700 uppercase tracking-wider"
+                                                    >
+                                                        조제 완료
+                                                    </th>
+                                                    <th
+                                                        class="px-6 py-3 text-left text-xs font-medium text-brand.gray700 uppercase tracking-wider"
+                                                    >
+                                                        수령 현황
+                                                    </th>
+                                                    <th
+                                                        class="px-6 py-3 text-left text-xs font-medium text-brand.gray700 uppercase tracking-wider"
+                                                    >
+                                                        조제 상태
+                                                    </th>
+                                                    <th
+                                                        class="px-6 py-3 text-left text-xs font-medium text-brand.gray700 uppercase tracking-wider"
+                                                    >
+                                                        처방전
+                                                    </th>
+                                                    <th
+                                                        class="px-6 py-3 text-left text-xs font-medium text-brand.gray700 uppercase tracking-wider"
+                                                    >
+                                                        작업
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="bg-white divide-y divide-brand.gray200">
+                                                <tr>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-21 18:00
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray900">
+                                                        홍길동
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        010-1234-5678
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            onclick="updateStatus(this, 'start')"
+                                                            class="px-3 py-1 bg-blue-600 text-white rounded-xl2 text-sm hover:bg-blue-700"
+                                                        >
+                                                            시작
+                                                        </button>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            disabled
+                                                            class="px-3 py-1 bg-gray-300 text-gray-500 rounded-xl2 text-sm opacity-50"
+                                                        >
+                                                            완료
+                                                        </button>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            disabled
+                                                            onclick="openReceiverPopup(this)"
+                                                            class="px-3 py-1 bg-purple-600 text-white rounded-xl2 text-sm hover:bg-purple-700 opacity-50"
+                                                        >
+                                                            수령
+                                                        </button>
+                                                    </td>
+                                                    <td
+                                                        data-col="status"
+                                                        class="px-6 py-4 whitespace-nowrap text-sm"
+                                                    ></td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            onclick="viewPrescription('12345', this)"
+                                                            class="text-blue-600 hover:text-blue-800 text-sm underline"
+                                                        >
+                                                            보기
+                                                        </button>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            onclick="cancelPrescription(this)"
+                                                            class="text-red-600 hover:text-red-800 text-sm underline"
+                                                        >
+                                                            취소
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-21 15:00
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray900">
+                                                        김영희
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        010-2345-6789
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-21 15:30
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-21 16:45
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-21 19:45 (김영희)
+                                                    </td>
+                                                    <td
+                                                        data-col="status"
+                                                        class="px-6 py-4 whitespace-nowrap text-sm"
+                                                    ></td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            onclick="viewPrescription('12344', this)"
+                                                            class="text-blue-600 hover:text-blue-800 text-sm underline"
+                                                        >
+                                                            보기
+                                                        </button>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        완료
+                                                    </td>
+                                                </tr>
+                                                <!-- 진행 중 예시 -->
+                                                <tr>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-22 09:10
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray900">
+                                                        박민수
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        010-5555-1212
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-22 09:20
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            disabled
+                                                            class="px-3 py-1 bg-gray-300 text-gray-500 rounded-xl2 text-sm opacity-50"
+                                                        >
+                                                            완료
+                                                        </button>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            disabled
+                                                            onclick="openReceiverPopup(this)"
+                                                            class="px-3 py-1 bg-purple-600 text-white rounded-xl2 text-sm hover:bg-purple-700 opacity-50"
+                                                        >
+                                                            수령
+                                                        </button>
+                                                    </td>
+                                                    <td
+                                                        data-col="status"
+                                                        class="px-6 py-4 whitespace-nowrap text-sm"
+                                                    ></td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            onclick="viewPrescription('12346', this)"
+                                                            class="text-blue-600 hover:text-blue-800 text-sm underline"
+                                                        >
+                                                            보기
+                                                        </button>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        진행
+                                                    </td>
+                                                </tr>
+                                                <!-- 조제 완료 예시 -->
+                                                <tr>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-22 08:30
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray900">
+                                                        이수지
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        010-7777-8888
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-22 08:45
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-22 09:05
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            onclick="openReceiverPopup(this)"
+                                                            class="px-3 py-1 bg-purple-600 text-white rounded-xl2 text-sm hover:bg-purple-700"
+                                                        >
+                                                            수령
+                                                        </button>
+                                                    </td>
+                                                    <td
+                                                        data-col="status"
+                                                        class="px-6 py-4 whitespace-nowrap text-sm"
+                                                    ></td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            onclick="viewPrescription('12347', this)"
+                                                            class="text-blue-600 hover:text-blue-800 text-sm underline"
+                                                        >
+                                                            보기
+                                                        </button>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        대기
+                                                    </td>
+                                                </tr>
+                                                <!-- 수령 완료 예시 -->
+                                                <tr>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-20 11:10
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray900">
+                                                        정가은
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        010-9999-0000
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-20 11:25
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-20 11:50
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        2025-08-20 12:10 (정가은)
+                                                    </td>
+                                                    <td
+                                                        data-col="status"
+                                                        class="px-6 py-4 whitespace-nowrap text-sm"
+                                                    ></td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <button
+                                                            onclick="viewPrescription('12348', this)"
+                                                            class="text-blue-600 hover:text-blue-800 text-sm underline"
+                                                        >
+                                                            보기
+                                                        </button>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-brand.gray600">
+                                                        완료
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- 처방전 상세 정보 영역 -->
+                                    <div
+                                        id="prescriptionSample"
+                                        class="hidden mt-6 bg-white border border-brand.gray300 rounded-xl2 p-6 shadow-soft"
+                                    >
+                                        <h3 class="text-lg font-bold mb-4 text-brand.gray900">처방전 상세 정보</h3>
+                                        <div class="grid grid-cols-2 gap-4 mb-6">
+                                            <div class="space-y-3">
+                                                <div class="flex">
+                                                    <span class="text-sm font-medium text-brand.gray700 w-24"
+                                                        >처방전 번호:</span
+                                                    >
+                                                    <span class="text-sm text-brand.gray900" id="samplePrescriptionId"
+                                                        >12345</span
+                                                    >
+                                                </div>
+                                                <div class="flex">
+                                                    <span class="text-sm font-medium text-brand.gray700 w-24"
+                                                        >환자명:</span
+                                                    >
+                                                    <span class="text-sm text-brand.gray900">홍길동</span>
+                                                </div>
+                                                <div class="flex">
+                                                    <span class="text-sm font-medium text-brand.gray700 w-24"
+                                                        >생년월일:</span
+                                                    >
+                                                    <span class="text-sm text-brand.gray900">1985-03-12</span>
+                                                </div>
+                                                <div class="flex">
+                                                    <span class="text-sm font-medium text-brand.gray700 w-24"
+                                                        >보험종류:</span
+                                                    >
+                                                    <span class="text-sm text-brand.gray900">건강보험</span>
+                                                </div>
+                                            </div>
+                                            <div class="space-y-3">
+                                                <div class="flex">
+                                                    <span class="text-sm font-medium text-brand.gray700 w-24"
+                                                        >의료기관:</span
+                                                    >
+                                                    <span class="text-sm text-brand.gray900">서울내과의원</span>
+                                                </div>
+                                                <div class="flex">
+                                                    <span class="text-sm font-medium text-brand.gray700 w-24"
+                                                        >의사명:</span
+                                                    >
+                                                    <span class="text-sm text-brand.gray900">김의사</span>
+                                                </div>
+                                                <div class="flex">
+                                                    <span class="text-sm font-medium text-brand.gray700 w-24"
+                                                        >발급일:</span
+                                                    >
+                                                    <span class="text-sm text-brand.gray900">2025-08-21</span>
+                                                </div>
+                                                <div class="flex">
+                                                    <span class="text-sm font-medium text-brand.gray700 w-24"
+                                                        >특이사항:</span
+                                                    >
+                                                    <span class="text-sm text-brand.gray900">없음</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="bg-brand.gray100 rounded-xl2 overflow-hidden">
+                                            <table class="min-w-full">
+                                                <thead>
+                                                    <tr class="bg-brand.gray200">
+                                                        <th
+                                                            class="px-4 py-3 text-left text-xs font-medium text-brand.gray700 uppercase"
+                                                        >
+                                                            약품명
+                                                        </th>
+                                                        <th
+                                                            class="px-4 py-3 text-left text-xs font-medium text-brand.gray700 uppercase"
+                                                        >
+                                                            용법·용량
+                                                        </th>
+                                                        <th
+                                                            class="px-4 py-3 text-left text-xs font-medium text-brand.gray700 uppercase"
+                                                        >
+                                                            총 투약일수
+                                                        </th>
+                                                        <th
+                                                            class="px-4 py-3 text-left text-xs font-medium text-brand.gray700 uppercase"
+                                                        >
+                                                            수량
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="bg-white divide-y divide-brand.gray200">
+                                                    <tr>
+                                                        <td class="px-4 py-3 text-sm text-brand.gray900">
+                                                            아목시실린캡슐250mg
+                                                        </td>
+                                                        <td class="px-4 py-3 text-sm text-brand.gray700">
+                                                            1일 3회, 1회 2캡슐, 식후 30분
+                                                        </td>
+                                                        <td class="px-4 py-3 text-sm text-brand.gray700">5일</td>
+                                                        <td class="px-4 py-3 text-sm text-brand.gray700">30캡슐</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="px-4 py-3 text-sm text-brand.gray900">
+                                                            타이레놀정500mg
+                                                        </td>
+                                                        <td class="px-4 py-3 text-sm text-brand.gray700">
+                                                            1일 3회, 1회 1정, 식후
+                                                        </td>
+                                                        <td class="px-4 py-3 text-sm text-brand.gray700">3일</td>
+                                                        <td class="px-4 py-3 text-sm text-brand.gray700">9정</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- 페이지네이션 -->
+                                    <div class="flex items-center justify-between mt-6">
+                                        <div class="text-sm text-brand.gray600">
+                                            총 <span class="font-semibold text-brand.gray900">20</span>건
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <button
+                                                class="px-4 py-2 border border-brand.gray300 rounded-xl2 hover:bg-brand.gray100 text-brand.gray700"
+                                            >
+                                                이전
+                                            </button>
+                                            <button
+                                                class="px-4 py-2 bg-brand-primary text-white rounded-xl2 font-medium"
+                                            >
+                                                1
+                                            </button>
+                                            <button
+                                                class="px-4 py-2 border border-brand.gray300 rounded-xl2 hover:bg-brand.gray100 text-brand.gray700"
+                                            >
+                                                2
+                                            </button>
+                                            <button
+                                                class="px-4 py-2 border border-brand.gray300 rounded-xl2 hover:bg-brand.gray100 text-brand.gray700"
+                                            >
+                                                3
+                                            </button>
+                                            <button
+                                                class="px-4 py-2 border border-brand.gray300 rounded-xl2 hover:bg-brand.gray100 text-brand.gray700"
+                                            >
+                                                다음
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
                         </div>
                     </div>
-
-                    <div class="bg-white p-4 rounded-lg border border-neutral-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-neutral-900">박민지</span>
-                            <span class="text-sm text-neutral-500">09:30</span>
-                        </div>
-                        <div class="text-sm text-neutral-600">
-                            <div>처방전 #12342</div>
-                            <div>소화제 외 1건</div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-lg border border-neutral-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-neutral-900">최준호</span>
-                            <span class="text-sm text-neutral-500">09:15</span>
-                        </div>
-                        <div class="text-sm text-neutral-600">
-                            <div>처방전 #12341</div>
-                            <div>진통제 외 3건</div>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-        </main>
+                </main>
+            </div>
+        </div>
 
         <script>
-            function toggleSubmenu(submenuId) {
-                const submenu = document.getElementById(submenuId + "-submenu");
-                const arrow = document.getElementById(submenuId + "-arrow");
+            // 페이지 로드 시 초기화
+            document.addEventListener("DOMContentLoaded", function () {
+                updateStatusCounts();
+            });
 
-                // 현재 서브메뉴가 열려있는지 확인
-                const isActive = submenu.classList.contains("active");
+            // 상태별 카운트 업데이트 함수
+            function updateStatusCounts() {
+                const rows = document.querySelectorAll("tbody tr");
+                let counts = {
+                    waiting: 0,
+                    inProgress: 0,
+                    completed: 0,
+                    received: 0,
+                };
 
-                // 모든 서브메뉴 닫기
-                const allSubmenus = document.querySelectorAll(".submenu");
-                const allArrows = document.querySelectorAll(".arrow");
+                let waitingItems = [];
+                let inProgressItems = [];
+                let completedItems = [];
+                let receivedItems = [];
+                let recentCompleted = [];
 
-                allSubmenus.forEach((menu) => menu.classList.remove("active"));
-                allArrows.forEach((arr) => arr.classList.remove("rotated"));
+                rows.forEach((row) => {
+                    const cells = row.querySelectorAll("td");
+                    if (cells.length < 6) return;
 
-                // 클릭한 서브메뉴가 닫혀있었다면 열기
-                if (!isActive) {
-                    submenu.classList.add("active");
-                    arrow.classList.add("rotated");
+                    const patientName = cells[1].textContent.trim();
+                    const receiptTime = cells[0].textContent.trim();
+                    const startBtn = cells[3].querySelector("button");
+                    const completeBtn = cells[4].querySelector("button");
+                    const receivedText = cells[5].textContent.trim();
+
+                    const hasStartButton = !!startBtn; // 버튼이 있으면 미시작
+                    const hasCompleteButton = !!completeBtn; // 버튼이 있으면 미완료
+                    const isReceived = receivedText.includes("(") && receivedText.includes(")");
+
+                    if (isReceived) {
+                        counts.received++;
+                        setRowStatus(row, "received");
+                        receivedItems.push({ name: patientName, time: receiptTime.split(" ")[1] || receiptTime });
+                        recentCompleted.push({
+                            name: patientName,
+                            time: receiptTime.split(" ")[1] || receiptTime,
+                            prescription: `처방전 #${Math.floor(Math.random() * 90000) + 10000}`,
+                        });
+                    } else if (hasStartButton && hasCompleteButton) {
+                        counts.waiting++;
+                        setRowStatus(row, "waiting");
+                        waitingItems.push({ name: patientName, time: receiptTime.split(" ")[1] || receiptTime });
+                    } else if (!hasStartButton && hasCompleteButton) {
+                        counts.inProgress++;
+                        setRowStatus(row, "inProgress");
+                        inProgressItems.push({ name: patientName, time: receiptTime.split(" ")[1] || receiptTime });
+                    } else if (!hasCompleteButton && !isReceived) {
+                        counts.completed++;
+                        setRowStatus(row, "completed");
+                        completedItems.push({ name: patientName, time: receiptTime.split(" ")[1] || receiptTime });
+                    } else {
+                        setRowStatus(row, "waiting");
+                    }
+                });
+
+                // 상태별 카운트 업데이트
+                updateCountDisplay("waiting-count", counts.waiting);
+                updateCountDisplay("in-progress-count", counts.inProgress);
+                updateCountDisplay("completed-count", counts.completed);
+                updateCountDisplay("received-count", counts.received);
+
+                // 통계 업데이트
+                const total = counts.waiting + counts.inProgress + counts.completed + counts.received;
+                updateCountDisplay("total-count", total);
+                updateCountDisplay("stats-waiting-count", counts.waiting);
+                updateCountDisplay("stats-in-progress-count", counts.inProgress);
+                updateCountDisplay("stats-completed-count", counts.completed + counts.received);
+
+                // 상태별 리스트 업데이트
+                updateStatusList("waiting-list", waitingItems, "fa-inbox", "대기 중인 처방전이 없습니다.");
+                updateStatusList(
+                    "in-progress-list",
+                    inProgressItems,
+                    "fa-mortar-pestle",
+                    "조제 중인 처방전이 없습니다."
+                );
+                updateStatusList("completed-list", completedItems, "fa-check-circle", "완료된 처방전이 없습니다.");
+                updateStatusList("received-list", receivedItems, "fa-handshake", "수령완료된 처방전이 없습니다.");
+
+                // 최근 처리 완료 리스트 업데이트
+                updateRecentCompletedList(recentCompleted);
+            }
+
+            // 행의 조제 상태 배지 업데이트
+            function setRowStatus(row, statusKey) {
+                const cell = row.querySelector('td[data-col="status"]');
+                if (!cell) return;
+                let label = "";
+                let cls = "";
+                switch (statusKey) {
+                    case "waiting":
+                        label = "대기";
+                        cls = "bg-yellow-100 text-yellow-800";
+                        break;
+                    case "inProgress":
+                        label = "조제 중";
+                        cls = "bg-blue-100 text-blue-800";
+                        break;
+                    case "completed":
+                        label = "완료";
+                        cls = "bg-green-100 text-green-800";
+                        break;
+                    case "received":
+                        label = "수령완료";
+                        cls = "bg-purple-100 text-purple-800";
+                        break;
+                    default:
+                        label = "대기";
+                        cls = "bg-yellow-100 text-yellow-800";
+                }
+                cell.innerHTML = `<span class="px-2.5 py-1 rounded-xl2 text-xs font-medium ${cls}">${label}</span>`;
+            }
+
+            function updateCountDisplay(elementId, count) {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.textContent = `${count}건`;
                 }
             }
 
-            // 페이지 로드 시 조제 요청 메뉴 활성화
-            document.addEventListener("DOMContentLoaded", function () {
-                toggleSubmenu("prescription-status");
-            });
+            function updateStatusList(listId, items, iconClass, emptyMessage) {
+                const listElement = document.getElementById(listId);
+                if (!listElement) return;
+
+                if (items.length === 0) {
+                    listElement.innerHTML = `
+                        <div class="text-center text-brand.gray500 py-8">
+                            <i class="fa-solid ${iconClass} text-2xl mb-2"></i>
+                            <p class="text-sm">${emptyMessage}</p>
+                        </div>
+                    `;
+                } else {
+                    // 건수만 보여주기: 항목이 있을 때는 목록을 비움
+                    listElement.innerHTML = "";
+                }
+            }
+
+            function updateRecentCompletedList(items) {
+                const listElement = document.getElementById("recent-completed-list");
+                if (!listElement) return;
+
+                if (items.length === 0) {
+                    listElement.innerHTML = `
+                        <div class="text-center text-brand.gray500 py-8">
+                            <i class="fa-solid fa-clock text-2xl mb-2"></i>
+                            <p class="text-sm">최근 처리 완료된 항목이 없습니다.</p>
+                        </div>
+                    `;
+                } else {
+                    listElement.innerHTML = items
+                        .slice(0, 3)
+                        .map(
+                            (item) => `
+                        <div class="bg-brand.gray100 p-4 rounded-xl2 border border-brand.gray200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium text-brand.gray900">${item.name}</span>
+                                <span class="text-sm text-brand.gray600">${item.time}</span>
+                            </div>
+                            <div class="text-sm text-brand.gray600">
+                                <div>${item.prescription}</div>
+                                <div>처리 완료</div>
+                            </div>
+                        </div>
+                    `
+                        )
+                        .join("");
+                }
+            }
+
+            // 상태 업데이트 함수 (조제 시작/완료)
+            function updateStatus(button, status) {
+                const now = new Date();
+                const timeString = now.toLocaleString("ko-KR", {
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                });
+                const td = button.parentElement;
+                td.innerHTML = timeString;
+                td.classList.add("text-sm", "text-brand.gray600");
+
+                if (status === "start") {
+                    const nextTd = td.nextElementSibling;
+                    if (nextTd) {
+                        const completeBtn = nextTd.querySelector("button");
+                        completeBtn.disabled = false;
+                        completeBtn.classList.remove("opacity-50", "bg-gray-300", "text-gray-500");
+                        completeBtn.classList.add("bg-green-600", "text-white", "hover:bg-green-700");
+                        completeBtn.onclick = () => updateStatus(completeBtn, "complete");
+                    }
+                } else if (status === "complete") {
+                    const nextTd = td.nextElementSibling;
+                    if (nextTd) {
+                        const receiveBtn = nextTd.querySelector("button");
+                        receiveBtn.disabled = false;
+                        receiveBtn.classList.remove("opacity-50");
+                    }
+                }
+
+                // 상태 변경 후 카운트 업데이트
+                updateStatusCounts();
+            }
+
+            // 수령자 정보 입력 팝업
+            function openReceiverPopup(button) {
+                const popup = document.createElement("div");
+                popup.id = "receiverPopup";
+                popup.className = "fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50";
+                popup.innerHTML = `
+                    <div class="bg-white rounded-xl2 shadow-soft p-8 w-96 border border-brand.gray300">
+                        <h3 class="text-lg font-bold mb-6 text-brand.gray900">수령자 정보 입력</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-brand.gray700 mb-2">수령자 이름</label>
+                                <input type="text" id="receiverNameInput" class="w-full px-4 py-3 border border-brand.gray300 rounded-xl2 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary" placeholder="수령자 이름 입력" />
+                            </div>
+                        </div>
+                        <div class="flex justify-end space-x-3 mt-8">
+                            <button onclick="closeReceiverPopup()" class="px-6 py-3 border border-brand.gray300 text-brand.gray700 rounded-xl2 hover:bg-brand.gray100 font-medium">취소</button>
+                            <button onclick="saveReceiver(this)" class="px-6 py-3 bg-brand-primary text-white rounded-xl2 hover:bg-brand-primary600 shadow-soft font-medium">저장</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(popup);
+                popup.querySelector("button.bg-brand-primary")._tableButton = button;
+            }
+
+            function closeReceiverPopup() {
+                const popup = document.getElementById("receiverPopup");
+                if (popup) popup.remove();
+            }
+
+            function saveReceiver(saveBtn) {
+                const receiverName = document.getElementById("receiverNameInput").value.trim();
+                if (!receiverName) {
+                    alert("수령자 이름을 입력해주세요.");
+                    return;
+                }
+                const now = new Date();
+                const timeString = now.toLocaleString("ko-KR", {
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                });
+                const tableBtn = saveBtn._tableButton;
+                const td = tableBtn.parentElement;
+                td.innerHTML = `${timeString} <span class='ml-2 text-purple-800 font-medium'>(${receiverName})</span>`;
+                td.classList.add("text-sm", "text-brand.gray600");
+                const row = td.parentElement;
+                const cancelTd = row.lastElementChild;
+                cancelTd.innerHTML = '<span class="text-sm text-brand.gray600">완료</span>';
+                closeReceiverPopup();
+
+                // 수령 처리 후 카운트 업데이트
+                updateStatusCounts();
+            }
+
+            // 처방전 보기 함수
+            function viewPrescription(prescriptionId, btn) {
+                const detailDiv = document.getElementById("prescriptionSample");
+                document.getElementById("samplePrescriptionId").textContent = prescriptionId;
+                if (detailDiv.classList.contains("hidden")) {
+                    detailDiv.classList.remove("hidden");
+                } else {
+                    detailDiv.classList.add("hidden");
+                }
+                detailDiv.scrollIntoView({ behavior: "smooth" });
+            }
+
+            // 취소 함수
+            function cancelPrescription(button) {
+                if (confirm("이 처방전을 취소하시겠습니까?")) {
+                    const row = button.closest("tr");
+                    row.querySelectorAll("button").forEach((btn) => {
+                        if (btn !== button) {
+                            btn.disabled = true;
+                            btn.classList.add("opacity-50");
+                        }
+                    });
+                    const td = button.parentElement;
+                    td.innerHTML = '<span class="text-sm text-red-600">취소됨</span>';
+
+                    // 취소 후 카운트 업데이트
+                    updateStatusCounts();
+                }
+            }
         </script>
     </body>
 </html>
